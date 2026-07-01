@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Determinan</title>
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --surface: #ffffff;
+    --card: #fdfdfc;
+    --border: #e2e0d8;
+    --border-strong: #c8c5bc;
+    --text: #1a1917;
+    --text-2: #5a5852;
+    --text-3: #9a9790;
+    --accent: #2d5a9e;
+    --accent-bg: #eef3fb;
+    --accent-border: #b8cef0;
+    --success: #1a6b3c;
+    --success-bg: #edf7f2;
+    --warn: #7a4510;
+    --warn-bg: #fef6ed;
+    --red: #a32d2d;
+    --red-bg: #fcebeb;
+    --radius: 8px;
+    --mono: 'Courier New', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1917;
+      --surface: #242320;
+      --card: #2c2b28;
+      --border: #3a3835;
+      --border-strong: #504e4a;
+      --text: #f0ede6;
+      --text-2: #a8a49c;
+      --text-3: #6a6660;
+      --accent: #6b9fdc;
+      --accent-bg: #1a2a40;
+      --accent-border: #2d4a70;
+      --success: #5ac48a;
+      --success-bg: #0f2a1e;
+      --warn: #e8a060;
+      --warn-bg: #2a1a08;
+      --red: #e06060;
+      --red-bg: #2a0f0f;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .page { max-width: 900px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+  .subtitle { color: var(--text-2); font-size: 14px; margin-bottom: 2rem; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-3);
+    margin-bottom: 1rem;
+  }
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .controls label { font-size: 14px; color: var(--text-2); }
+  select, button {
+    font-family: inherit;
+    font-size: 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  select {
+    background: var(--bg);
+    color: var(--text);
+    padding: 7px 28px 7px 10px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+  }
+  button {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+    padding: 7px 16px;
+    font-weight: 500;
+  }
+  button:hover { opacity: 0.88; }
+  button.secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  button.secondary:hover { background: var(--bg); }
+  .matrix-grid {
+    display: grid;
+    gap: 6px;
+    width: fit-content;
+    margin: 1rem 0;
+  }
+  .matrix-grid input {
+    width: 58px;
+    height: 42px;
+    text-align: center;
+    font-size: 15px;
+    font-family: var(--mono);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    transition: border-color 0.15s;
+  }
+  .matrix-grid input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-bg); }
+  .method-tabs { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab {
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab.active {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+  .result-box {
+    background: var(--success-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--success);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin: 1rem 0;
+    font-family: var(--mono);
+  }
+  .result-box .label { font-size: 12px; color: var(--text-3); font-family: inherit; margin-bottom: 4px; }
+  .result-box .value { font-size: 22px; font-weight: 700; color: var(--success); }
+  .steps { margin-top: 1rem; }
+  .step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+  }
+  .step-header {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+  }
+  .step-content { color: var(--text-2); line-height: 1.8; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .matrix-display {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    display: inline-block;
+    white-space: pre;
+    line-height: 1.8;
+  }
+  .highlight { color: var(--accent); font-weight: 600; }
+  .highlight-neg { color: var(--red); font-weight: 600; }
+  .formula {
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-family: var(--mono);
+    font-size: 13px;
+    margin: 8px 0;
+    color: var(--text);
+  }
+  .cramer-result {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 1rem 0;
+  }
+  .cramer-var {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    text-align: center;
+  }
+  .cramer-var .var-name { font-size: 12px; color: var(--text-3); margin-bottom: 4px; }
+  .cramer-var .var-val { font-size: 20px; font-weight: 700; color: var(--accent); font-family: var(--mono); }
+  .error {
+    background: var(--red-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    color: var(--red);
+    font-size: 14px;
+    margin: 1rem 0;
+  }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+  .vector-inputs { display: flex; gap: 6px; flex-direction: column; }
+  .vector-row { display: flex; gap: 6px; align-items: center; }
+  .vector-row label { font-size: 12px; color: var(--text-3); width: 50px; font-family: var(--mono); }
+  .vector-row input {
+    width: 64px;
+    height: 38px;
+    text-align: center;
+    font-size: 14px;
+    font-family: var(--mono);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+  }
+  .vector-row input:focus { outline: none; border-color: var(--accent); }
+  .row-flex { display: flex; gap: 2rem; flex-wrap: wrap; }
+  .fraction { display: inline; }
+  .info-badge {
+    display: inline-block;
+    background: var(--warn-bg);
+    color: var(--warn);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 12px;
+    margin-left: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Kalkulator Determinan Matriks</h1>
+  <p class="subtitle">Reduksi baris (eliminasi Gauss) · Ekspansi kofaktor · Aturan Cramer</p>
+
+  <div class="card">
+    <div class="section-title">Ukuran & input matriks</div>
+    <div class="controls">
+      <label>Ordo:</label>
+      <select id="sizeSelect" onchange="resizeMatrix()">
+        <option value="2">2 × 2</option>
+        <option value="3" selected>3 × 3</option>
+        <option value="4">4 × 4</option>
+      </select>
+      <button class="secondary" onclick="randomFill()">Isi acak</button>
+      <button class="secondary" onclick="clearMatrix()">Kosongkan</button>
+    </div>
+
+    <div class="row-flex" style="margin-top:1rem;">
+      <div>
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:6px;">Matriks A</div>
+        <div class="matrix-grid" id="matrixGrid"></div>
+      </div>
+      <div id="vectorSection">
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:6px;">Vektor b <span class="info-badge">untuk Cramer</span></div>
+        <div class="vector-inputs" id="vectorGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Metode perhitungan</div>
+    <div class="method-tabs">
+      <button class="tab active" id="tab-row" onclick="setTab('row')">Reduksi baris</button>
+      <button class="tab" id="tab-cofactor" onclick="setTab('cofactor')">Ekspansi kofaktor</button>
+      <button class="tab" id="tab-cramer" onclick="setTab('cramer')">Aturan Cramer</button>
+    </div>
+    <button onclick="calculate()" style="width:100%;padding:10px;font-size:15px;">Hitung</button>
+  </div>
+
+  <div id="output"></div>
+</div>
+
+<script>
+let n = 3;
+let activeTab = 'row';
+
+function setTab(t) {
+  activeTab = t;
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + t).classList.add('active');
+}
+
+function resizeMatrix() {
+  n = parseInt(document.getElementById('sizeSelect').value);
+  buildGrid();
+}
+
+function buildGrid() {
+  const grid = document.getElementById('matrixGrid');
+  grid.style.gridTemplateColumns = `repeat(${n}, 58px)`;
+  grid.innerHTML = '';
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) {
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.step = 'any';
+      inp.id = `a${i}${j}`;
+      inp.value = '';
+      inp.placeholder = '0';
+      grid.appendChild(inp);
+    }
+
+  const vg = document.getElementById('vectorGrid');
+  vg.innerHTML = '';
+  const vars = ['x', 'y', 'z', 'w'];
+  for (let i = 0; i < n; i++) {
+    const row = document.createElement('div');
+    row.className = 'vector-row';
+    row.innerHTML = `<label>b${i+1}</label>`;
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.step = 'any';
+    inp.id = `b${i}`; inp.value = ''; inp.placeholder = '0';
+    row.appendChild(inp);
+    vg.appendChild(row);
+  }
+  document.getElementById('output').innerHTML = '';
+}
+
+function getMatrix() {
+  const A = [];
+  for (let i = 0; i < n; i++) {
+    A.push([]);
+    for (let j = 0; j < n; j++) {
+      const v = parseFloat(document.getElementById(`a${i}${j}`).value);
+      A[i].push(isNaN(v) ? 0 : v);
+    }
+  }
+  return A;
+}
+
+function getVector() {
+  const b = [];
+  for (let i = 0; i < n; i++) {
+    const v = parseFloat(document.getElementById(`b${i}`).value);
+    b.push(isNaN(v) ? 0 : v);
+  }
+  return b;
+}
+
+function randomFill() {
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      document.getElementById(`a${i}${j}`).value = Math.floor(Math.random() * 11) - 5;
+    }
+    document.getElementById(`b${i}`).value = Math.floor(Math.random() * 11) - 5;
+  }
+}
+
+function clearMatrix() {
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) document.getElementById(`a${i}${j}`).value = '';
+    document.getElementById(`b${i}`).value = '';
+  }
+  document.getElementById('output').innerHTML = '';
+}
+
+function fmt(v) {
+  if (Math.abs(v) < 1e-10) return '0';
+  const r = Math.round(v * 1e8) / 1e8;
+  if (Number.isInteger(r)) return r.toString();
+  return parseFloat(r.toFixed(6)).toString();
+}
+
+function fmtPad(v, w = 7) {
+  const s = fmt(v);
+  return s.padStart(w);
+}
+
+function cloneMatrix(M) { return M.map(r => [...r]); }
+
+function matrixStr(M) {
+  let s = '';
+  for (let i = 0; i < M.length; i++) {
+    s += '  │ ' + M[i].map(v => fmtPad(v)).join('  ') + '  │\n';
+  }
+  return s.slice(0, -1);
+}
+
+// ---------- Reduksi Baris ----------
+function detRowReduction(A) {
+  const M = cloneMatrix(A);
+  const m = M.length;
+  let det = 1;
+  const steps = [];
+  steps.push({ title: 'Matriks awal', text: '', matrix: cloneMatrix(M) });
+
+  for (let col = 0; col < m; col++) {
+    let pivotRow = -1;
+    let maxAbs = 0;
+    for (let row = col; row < m; row++) {
+      if (Math.abs(M[row][col]) > maxAbs) { maxAbs = Math.abs(M[row][col]); pivotRow = row; }
+    }
+    if (pivotRow === -1 || Math.abs(M[pivotRow][col]) < 1e-12) {
+      return { det: 0, steps };
+    }
+    if (pivotRow !== col) {
+      [M[col], M[pivotRow]] = [M[pivotRow], M[col]];
+      det *= -1;
+      steps.push({
+        title: `Tukar baris R${col+1} ↔ R${pivotRow+1} (tanda determinan berubah)`,
+        text: `Pertukaran baris mengalikan det dengan −1`,
+        matrix: cloneMatrix(M)
+      });
+    }
+
+    const pivot = M[col][col];
+    det *= pivot;
+    const pivotText = `Pivot: M[${col+1}][${col+1}] = ${fmt(pivot)}`;
+
+    const elims = [];
+    for (let row = col + 1; row < m; row++) {
+      const factor = M[row][col] / pivot;
+      if (Math.abs(factor) < 1e-12) continue;
+      elims.push(`R${row+1} ← R${row+1} − (${fmt(factor)})·R${col+1}`);
+      for (let k = col; k < m; k++) M[row][k] -= factor * M[col][k];
+    }
+    if (elims.length > 0) {
+      steps.push({
+        title: `Eliminasi kolom ${col+1}`,
+        text: pivotText + '\n' + elims.join('\n'),
+        matrix: cloneMatrix(M)
+      });
+    }
+  }
+
+  // diagonal product
+  const diag = [];
+  for (let i = 0; i < m; i++) diag.push(fmt(M[i][i]));
+
+  steps.push({
+    title: 'Matriks segitiga atas — det = produk diagonal',
+    text: 'det(A) = ' + diag.join(' × ') + ' = ' + fmt(det),
+    matrix: cloneMatrix(M),
+    isDiag: true
+  });
+
+  return { det, steps };
+}
+
+// ---------- Ekspansi Kofaktor ----------
+function minor(M, r, c) {
+  return M.filter((_, i) => i !== r).map(row => row.filter((_, j) => j !== c));
+}
+
+function detRecursive(M) {
+  if (M.length === 1) return M[0][0];
+  if (M.length === 2) return M[0][0] * M[1][1] - M[0][1] * M[1][0];
+  let d = 0;
+  for (let j = 0; j < M.length; j++) {
+    d += (j % 2 === 0 ? 1 : -1) * M[0][j] * detRecursive(minor(M, 0, j));
+  }
+  return d;
+}
+
+function cofactorSteps(A) {
+  const m = A.length;
+  const steps = [];
+  steps.push({ title: 'Matriks A', matrix: cloneMatrix(A) });
+
+  let formula = `det(A) = ekspansi sepanjang baris pertama:\n\n`;
+  const terms = [];
+  for (let j = 0; j < m; j++) {
+    const sign = j % 2 === 0 ? '+' : '−';
+    const Mij = minor(A, 0, j);
+    const detMij = detRecursive(Mij);
+    const cofactor = (j % 2 === 0 ? 1 : -1) * detMij;
+    terms.push({ j, sign, aij: A[0][j], Mij, detMij, cofactor });
+    formula += `  ${sign} a₁${j+1} · C₁${j+1}  =  ${sign} ${fmt(Math.abs(A[0][j]))} × ${fmt(Math.abs(detMij))}${terms.length < m ? '\n' : ''}`;
+  }
+
+  const det = terms.reduce((s, t) => s + t.aij * t.cofactor, 0);
+
+  steps.push({ title: 'Rumus ekspansi kofaktor (baris 1)', text: formula, isCofactor: true, terms, det });
+  return { det, steps };
+}
+
+// ---------- Cramer ----------
+function replaceCol(A, b, col) {
+  return A.map((row, i) => row.map((v, j) => j === col ? b[i] : v));
+}
+
+function cramerSolve(A, b) {
+  const detA = detRecursive(A);
+  const m = A.length;
+  const results = [];
+  const steps = [];
+  const varNames = ['x', 'y', 'z', 'w'];
+
+  steps.push({ title: 'Matriks sistem [A|b]', matrix: cloneMatrix(A), b: [...b], isAugmented: true });
+  steps.push({ title: `det(A) = ${fmt(detA)}`, detA, isDetA: true });
+
+  if (Math.abs(detA) < 1e-12) {
+    return { detA, singular: true, steps };
+  }
+
+  for (let i = 0; i < m; i++) {
+    const Ai = replaceCol(A, b, i);
+    const detAi = detRecursive(Ai);
+    const xi = detAi / detA;
+    results.push({ name: varNames[i], val: xi, detAi, Ai });
+    steps.push({ title: `Hitung ${varNames[i]}: ganti kolom ${i+1} dengan b`, Ai, detAi, detA, xi, name: varNames[i], col: i });
+  }
+
+  return { detA, singular: false, steps, results };
+}
+
+// ---------- Render ----------
+function renderMatrix(M, highlight = null, isDiag = false) {
+  let rows = '';
+  for (let i = 0; i < M.length; i++) {
+    let cells = M[i].map((v, j) => {
+      let cls = '';
+      if (isDiag && i === j) cls = ' class="highlight"';
+      return `<span${cls}>${fmtPad(v)}</span>`;
+    }).join('  ');
+    rows += `  │ ${cells}  │\n`;
+  }
+  return `<div class="matrix-display">${rows.slice(0,-1)}</div>`;
+}
+
+function renderAugmented(M, b) {
+  let rows = '';
+  for (let i = 0; i < M.length; i++) {
+    const cells = M[i].map(v => fmtPad(v)).join('  ');
+    rows += `  │ ${cells}  │  ${fmtPad(b[i])} │\n`;
+  }
+  return `<div class="matrix-display">${rows.slice(0,-1)}</div>`;
+}
+
+function calculate() {
+  const A = getMatrix();
+  const b = getVector();
+  const out = document.getElementById('output');
+
+  if (activeTab === 'row') {
+    const { det, steps } = detRowReduction(A);
+    let html = `<div class="card"><div class="section-title">Hasil — Reduksi Baris (Eliminasi Gauss)</div>`;
+    html += `<div class="result-box"><div class="label">Determinan det(A)</div><div class="value">${fmt(det)}</div></div>`;
+    html += `<div class="steps">`;
+    for (const s of steps) {
+      html += `<div class="step"><div class="step-header">${s.title}</div>`;
+      if (s.text) html += `<div class="step-content mono" style="white-space:pre;">${s.text}</div>`;
+      if (s.matrix) html += renderMatrix(s.matrix, null, s.isDiag || false);
+      html += `</div>`;
+    }
+    html += `</div></div>`;
+    out.innerHTML = html;
+  }
+
+  else if (activeTab === 'cofactor') {
+    const { det, steps } = cofactorSteps(A);
+    let html = `<div class="card"><div class="section-title">Hasil — Ekspansi Kofaktor</div>`;
+    html += `<div class="result-box"><div class="label">Determinan det(A)</div><div class="value">${fmt(det)}</div></div>`;
+    html += `<div class="steps">`;
+    for (const s of steps) {
+      html += `<div class="step"><div class="step-header">${s.title}</div>`;
+      if (s.matrix) html += renderMatrix(s.matrix);
+      if (s.isCofactor) {
+        html += `<div class="step-content" style="margin-top:8px;">`;
+        html += `<div class="formula" style="white-space:pre;">${s.text}</div>`;
+        for (const t of s.terms) {
+          const sign = t.j % 2 === 0 ? '+' : '−';
+          html += `<div class="step" style="margin-top:8px;">`;
+          html += `<div class="step-header">Minor M₁${t.j+1} (hapus baris 1, kolom ${t.j+1})</div>`;
+          html += renderMatrix(t.Mij);
+          html += `<div class="step-content mono">det(M₁${t.j+1}) = ${fmt(t.detMij)} &nbsp;|&nbsp; C₁${t.j+1} = ${sign}${fmt(Math.abs(t.detMij))}</div>`;
+          html += `</div>`;
+        }
+        const termStrs = s.terms.map(t => {
+          const sgn = t.j % 2 === 0 ? '' : '−';
+          return `(${fmt(t.aij)})×(${sgn}${fmt(Math.abs(t.cofactor))})`;
+        }).join(' + ');
+        html += `<div class="formula">det(A) = ${termStrs} = <strong>${fmt(s.det)}</strong></div>`;
+        html += `</div>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div></div>`;
+    out.innerHTML = html;
+  }
+
+  else if (activeTab === 'cramer') {
+    const { detA, singular, steps, results } = cramerSolve(A, b);
+    let html = `<div class="card"><div class="section-title">Hasil — Aturan Cramer</div>`;
+
+    if (singular) {
+      html += `<div class="error">⚠ det(A) = 0. Sistem tidak memiliki solusi unik (singular). Aturan Cramer tidak berlaku.</div>`;
+    } else {
+      html += `<div class="result-box"><div class="label">det(A)</div><div class="value">${fmt(detA)}</div></div>`;
+      html += `<div class="cramer-result">`;
+      for (const r of results) {
+        html += `<div class="cramer-var"><div class="var-name">${r.name}</div><div class="var-val">${fmt(r.val)}</div></div>`;
+      }
+      html += `</div>`;
+    }
+
+    html += `<div class="steps">`;
+    for (const s of steps) {
+      html += `<div class="step"><div class="step-header">${s.title}</div>`;
+      if (s.isAugmented) { html += renderAugmented(s.matrix, s.b); }
+      else if (s.isDetA) {
+        html += `<div class="step-content mono">det(A) = ${fmt(s.detA)}</div>`;
+      } else if (s.Ai) {
+        html += renderMatrix(s.Ai);
+        html += `<div class="step-content mono" style="margin-top:6px;">det(A${s.name}) = ${fmt(s.detAi)}</div>`;
+        if (!singular) {
+          html += `<div class="formula">${s.name} = det(A${s.name}) / det(A) = ${fmt(s.detAi)} / ${fmt(s.detA)} = <strong>${fmt(s.xi)}</strong></div>`;
+        }
+      }
+      html += `</div>`;
+    }
+    html += `</div></div>`;
+    out.innerHTML = html;
+  }
+}
+
+buildGrid();
+</script>
+</body>
+</html>

@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Turunan / Diferensial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+  min-height:100vh;
+  background:#fff;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:20px;
+}
+
+.container{width:100%;max-width:900px;padding-bottom:40px;}
+
+/* HEADER */
+.back-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  border:3px solid #000;background:#fff;color:#000;
+  padding:8px 16px;font-weight:700;font-size:13px;
+  cursor:pointer;margin-bottom:20px;text-decoration:none;
+  box-shadow:4px 4px 0 #000;transition:.15s;
+}
+.back-btn:hover{background:#000;color:#fff;}
+
+.card{border:4px solid #000;padding:30px;background:#fff;box-shadow:8px 8px 0 #000;margin-bottom:24px;}
+
+h1{font-size:2rem;font-weight:800;text-transform:uppercase;text-align:center;margin-bottom:6px;}
+.subtitle{text-align:center;color:#555;font-size:13px;margin-bottom:28px;}
+
+/* TABS */
+.tabs{display:flex;gap:0;margin-bottom:24px;border:4px solid #000;overflow:hidden;}
+.tab-btn{
+  flex:1;padding:12px 8px;border:none;background:#fff;
+  font-family:'Poppins',sans-serif;font-weight:700;font-size:13px;
+  cursor:pointer;border-right:3px solid #000;transition:.15s;
+  text-transform:uppercase;
+}
+.tab-btn:last-child{border-right:none;}
+.tab-btn.active{background:#000;color:#fff;}
+.tab-btn:hover:not(.active){background:#f0f0f0;}
+
+/* PANEL */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* RUMUS BOX */
+.rumus-box{
+  background:#f8f8f8;border:3px solid #000;padding:16px 20px;
+  margin-bottom:20px;font-family:'JetBrains Mono',monospace;font-size:14px;
+  line-height:1.8;
+}
+.rumus-box .rumus-title{font-family:'Poppins',sans-serif;font-weight:800;
+  font-size:12px;text-transform:uppercase;letter-spacing:1px;
+  margin-bottom:10px;border-bottom:2px solid #000;padding-bottom:6px;}
+.rumus-row{display:flex;gap:20px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
+.rumus-label{font-family:'Poppins',sans-serif;font-weight:600;font-size:12px;min-width:60px;}
+.formula{
+  background:#000;color:#fff;padding:4px 12px;
+  font-family:'JetBrains Mono',monospace;font-size:14px;
+}
+
+/* INPUT AREA */
+.input-group{margin-bottom:18px;}
+.input-label{font-weight:700;font-size:13px;margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.5px;}
+.input-row{display:flex;gap:10px;flex-wrap:wrap;}
+
+input[type=text], input[type=number], select{
+  border:3px solid #000;padding:10px 14px;
+  font-family:'Poppins',sans-serif;font-size:14px;
+  background:#fff;outline:none;
+}
+input[type=text]:focus, input[type=number]:focus, select:focus{
+  background:#fffbe6;box-shadow:4px 4px 0 #000;
+}
+.input-full{width:100%;}
+.input-sm{width:120px;}
+
+/* TYPE SELECTOR */
+.type-selector{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+.type-btn{
+  border:3px solid #000;padding:8px 14px;background:#fff;
+  font-family:'Poppins',sans-serif;font-weight:700;font-size:12px;
+  cursor:pointer;transition:.15s;
+}
+.type-btn.active{background:#000;color:#fff;}
+.type-btn:hover:not(.active){background:#f0f0f0;}
+
+/* HITUNG BTN */
+.hitung-btn{
+  width:100%;border:4px solid #000;background:#000;color:#fff;
+  padding:14px;font-family:'Poppins',sans-serif;font-weight:800;
+  font-size:15px;text-transform:uppercase;cursor:pointer;
+  box-shadow:6px 6px 0 #000;transition:.15s;margin-top:6px;
+}
+.hitung-btn:hover{background:#fff;color:#000;transform:translate(-2px,-2px);box-shadow:8px 8px 0 #000;}
+.hitung-btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #000;}
+
+/* RESULT */
+.result-box{
+  border:4px solid #000;background:#fffbe6;padding:20px;
+  margin-top:20px;display:none;
+  box-shadow:6px 6px 0 #000;
+}
+.result-box.show{display:block;}
+.result-title{font-weight:800;font-size:12px;text-transform:uppercase;
+  letter-spacing:1px;margin-bottom:12px;border-bottom:2px solid #000;padding-bottom:6px;}
+.result-step{
+  border-left:4px solid #000;padding:10px 14px;margin-bottom:10px;
+  background:#fff;font-size:13px;line-height:1.7;
+}
+.result-step .step-num{font-weight:800;font-size:11px;text-transform:uppercase;
+  letter-spacing:.5px;color:#555;margin-bottom:4px;}
+.result-final{
+  background:#000;color:#fff;padding:14px 18px;
+  font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;
+  margin-top:12px;text-align:center;
+}
+
+/* ERROR */
+.error-box{
+  border:3px solid #000;background:#ffe0e0;padding:12px 16px;
+  margin-top:12px;font-size:13px;font-weight:600;display:none;
+}
+.error-box.show{display:block;}
+
+/* CONTOH */
+.contoh-section{margin-top:20px;}
+.contoh-title{font-weight:800;font-size:12px;text-transform:uppercase;
+  letter-spacing:1px;margin-bottom:10px;}
+.contoh-list{display:flex;flex-wrap:wrap;gap:8px;}
+.contoh-chip{
+  border:2px solid #000;padding:6px 12px;font-size:12px;
+  font-weight:600;cursor:pointer;background:#fff;transition:.15s;
+}
+.contoh-chip:hover{background:#000;color:#fff;}
+
+/* KETERANGAN */
+.note{font-size:12px;color:#666;margin-top:8px;font-style:italic;}
+
+.section-divider{border:none;border-top:3px solid #000;margin:20px 0;}
+
+/* LIMIT DEF */
+.limit-viz{
+  text-align:center;padding:16px;background:#f8f8f8;border:2px solid #000;
+  margin-bottom:16px;font-size:15px;line-height:2;
+}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  h1{font-size:1.5rem;}
+  .tabs{flex-direction:column;}
+  .tab-btn{border-right:none;border-bottom:3px solid #000;}
+  .tab-btn:last-child{border-bottom:none;}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <a href="index.html" class="back-btn">← Kembali ke Menu</a>
+
+  <div class="card">
+    <h1>Turunan / Diferensial</h1>
+    <p class="subtitle">Menghitung turunan fungsi menggunakan rumus-rumus diferensial</p>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('dasar')">Turunan Dasar</button>
+      <button class="tab-btn" onclick="switchTab('rantai')">Aturan Rantai</button>
+      <button class="tab-btn" onclick="switchTab('perkalian')">Aturan Perkalian</button>
+      <button class="tab-btn" onclick="switchTab('definisi')">Definisi Limit</button>
+    </div>
+
+    <!-- ======= PANEL 1: TURUNAN DASAR ======= -->
+    <div id="panel-dasar" class="panel active">
+
+      <div class="rumus-box">
+        <div class="rumus-title">📐 Rumus Turunan Dasar</div>
+        <div class="rumus-row"><span class="rumus-label">1.</span><span class="formula">y = xⁿ → y' = n·xⁿ⁻¹</span></div>
+        <div class="rumus-row"><span class="rumus-label">2.</span><span class="formula">y = axⁿ → y' = an·xⁿ⁻¹</span></div>
+        <div class="rumus-row"><span class="rumus-label">3.</span><span class="formula">y = a (konstanta) → y' = 0</span></div>
+        <div class="rumus-row"><span class="rumus-label">4.</span><span class="formula">y = x → y' = 1</span></div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Pilih Bentuk Fungsi</label>
+        <div class="type-selector">
+          <button class="type-btn active" onclick="selectType('dasar','xn')">y = xⁿ</button>
+          <button class="type-btn" onclick="selectType('dasar','axn')">y = axⁿ</button>
+          <button class="type-btn" onclick="selectType('dasar','konstan')">y = a (konstan)</button>
+          <button class="type-btn" onclick="selectType('dasar','polinom')">Polinomial</button>
+        </div>
+      </div>
+
+      <!-- xn -->
+      <div id="dasar-form-xn">
+        <div class="input-group">
+          <label class="input-label">Pangkat (n)</label>
+          <input type="number" id="d-n" class="input-sm" value="3" placeholder="n">
+        </div>
+        <p class="note">Fungsi: y = xⁿ</p>
+      </div>
+
+      <!-- axn -->
+      <div id="dasar-form-axn" style="display:none">
+        <div class="input-row">
+          <div class="input-group" style="flex:1">
+            <label class="input-label">Koefisien (a)</label>
+            <input type="number" id="d-a" value="3" placeholder="a">
+          </div>
+          <div class="input-group" style="flex:1">
+            <label class="input-label">Pangkat (n)</label>
+            <input type="number" id="d-an" value="2" placeholder="n">
+          </div>
+        </div>
+        <p class="note">Fungsi: y = axⁿ</p>
+      </div>
+
+      <!-- konstan -->
+      <div id="dasar-form-konstan" style="display:none">
+        <div class="input-group">
+          <label class="input-label">Nilai Konstanta (a)</label>
+          <input type="number" id="d-k" value="5" placeholder="a">
+        </div>
+        <p class="note">Fungsi: y = a → y' = 0 (turunan konstanta selalu nol)</p>
+      </div>
+
+      <!-- polinom -->
+      <div id="dasar-form-polinom" style="display:none">
+        <div class="input-group">
+          <label class="input-label">Suku-suku Polinomial</label>
+          <p class="note" style="margin-bottom:8px">Masukkan setiap suku: koefisien dan pangkat. Klik + untuk menambah suku.</p>
+          <div id="suku-container">
+            <div class="input-row" style="margin-bottom:8px;align-items:center">
+              <input type="number" placeholder="koef (a)" value="1" class="suku-a input-sm">
+              <span style="font-weight:800;font-size:16px">x</span>
+              <input type="number" placeholder="pangkat (n)" value="3" class="suku-n input-sm">
+            </div>
+          </div>
+          <button onclick="tambahSuku()" style="border:2px solid #000;background:#fff;padding:6px 14px;font-weight:700;cursor:pointer;margin-top:6px;">+ Tambah Suku</button>
+          <button onclick="hapusSuku()" style="border:2px solid #000;background:#fff;padding:6px 14px;font-weight:700;cursor:pointer;margin-top:6px;margin-left:8px;">− Hapus Suku</button>
+        </div>
+      </div>
+
+      <button class="hitung-btn" onclick="hitungDasar()">HITUNG TURUNAN</button>
+
+      <div id="dasar-result" class="result-box"></div>
+      <div id="dasar-error" class="error-box"></div>
+
+      <div class="contoh-section">
+        <div class="contoh-title">Contoh Cepat</div>
+        <div class="contoh-list">
+          <span class="contoh-chip" onclick="loadContohDasar('xn',5)">y = x⁵</span>
+          <span class="contoh-chip" onclick="loadContohDasar('axn',30,9)">y = 30x⁹</span>
+          <span class="contoh-chip" onclick="loadContohDasar('axn',3,2)">y = 3x²</span>
+          <span class="contoh-chip" onclick="loadContohDasar('konstan',99)">y = 99</span>
+          <span class="contoh-chip" onclick="loadContohDasar('xn',1000)">y = x¹⁰⁰⁰</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PANEL 2: ATURAN RANTAI ======= -->
+    <div id="panel-rantai" class="panel">
+
+      <div class="rumus-box">
+        <div class="rumus-title">⛓️ Rumus Ke-4 — Aturan Rantai (Chain Rule)</div>
+        <div class="rumus-row">
+          <span class="formula">y = (f(x))ⁿ → y' = n·(f(x))ⁿ⁻¹ · f'(x)</span>
+        </div>
+        <br>
+        <div style="font-size:12px;line-height:1.7;">
+          <b>Cara:</b><br>
+          1. Turunkan pangkat luarnya dulu → n·(...)ⁿ⁻¹<br>
+          2. Kalikan dengan turunan isi (inner function)<br>
+          3. Sederhanakan hasilnya
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Pilih Bentuk Fungsi Dalam f(x)</label>
+        <div class="type-selector">
+          <button class="type-btn active" onclick="selectTypeRantai('linear')">ax + b</button>
+          <button class="type-btn" onclick="selectTypeRantai('kuadrat')">ax² + bx + c</button>
+          <button class="type-btn" onclick="selectTypeRantai('kubik')">ax³ + bx² + cx + d</button>
+        </div>
+      </div>
+
+      <!-- linear -->
+      <div id="rantai-form-linear">
+        <div class="input-row">
+          <div class="input-group" style="flex:1">
+            <label class="input-label">a</label>
+            <input type="number" id="r-a" value="1">
+          </div>
+          <div class="input-group" style="flex:1">
+            <label class="input-label">b</label>
+            <input type="number" id="r-b" value="0">
+          </div>
+          <div class="input-group" style="flex:1">
+            <label class="input-label">Pangkat n</label>
+            <input type="number" id="r-n" value="3">
+          </div>
+        </div>
+        <p class="note">Fungsi: y = (ax + b)ⁿ</p>
+      </div>
+
+      <!-- kuadrat -->
+      <div id="rantai-form-kuadrat" style="display:none">
+        <div class="input-row">
+          <div class="input-group" style="flex:1">
+            <label class="input-label">a (x²)</label>
+            <input type="number" id="rk-a" value="1">
+          </div>
+          <div class="input-group" style="flex:1">
+            <label class="input-label">b (x)</label>
+            <input type="number" id="rk-b" value="1">
+          </div>
+          <div class="input-group" style="flex:1">
+            <label class="input-label">c (konstan)</label>
+            <input type="number" id="rk-c" value="0">
+          </div>
+          <div class="input-group" style="flex:1">
+            <label class="input-label">Pangkat n</label>
+            <input type="number" id="rk-n" value="2">
+          </div>
+        </div>
+        <p class="note">Fungsi: y = (ax² + bx + c)ⁿ</p>
+      </div>
+
+      <!-- kubik -->
+      <div id="rantai-form-kubik" style="display:none">
+        <div class="input-row">
+          <div class="input-group">
+            <label class="input-label">a (x³)</label>
+            <input type="number" id="rkub-a" value="1">
+          </div>
+          <div class="input-group">
+            <label class="input-label">b (x²)</label>
+            <input type="number" id="rkub-b" value="0">
+          </div>
+          <div class="input-group">
+            <label class="input-label">c (x)</label>
+            <input type="number" id="rkub-c" value="0">
+          </div>
+          <div class="input-group">
+            <label class="input-label">d (konstan)</label>
+            <input type="number" id="rkub-d" value="0">
+          </div>
+          <div class="input-group">
+            <label class="input-label">Pangkat n</label>
+            <input type="number" id="rkub-n" value="2">
+          </div>
+        </div>
+        <p class="note">Fungsi: y = (ax³ + bx² + cx + d)ⁿ</p>
+      </div>
+
+      <button class="hitung-btn" onclick="hitungRantai()">HITUNG ATURAN RANTAI</button>
+      <div id="rantai-result" class="result-box"></div>
+      <div id="rantai-error" class="error-box"></div>
+
+      <div class="contoh-section">
+        <div class="contoh-title">Contoh dari Catatan</div>
+        <div class="contoh-list">
+          <span class="contoh-chip" onclick="loadContohRantai('kuadrat',1,1,0,2)">y = (x²+x)²</span>
+          <span class="contoh-chip" onclick="loadContohRantai('kuadrat',1,0,1,2)">y = (x²+1)²</span>
+          <span class="contoh-chip" onclick="loadContohRantai('kuadrat',1,0,1,999)">y = (x²+1)⁹⁹⁹</span>
+          <span class="contoh-chip" onclick="loadContohRantai('kuadrat',1,1,0,19)">y = (x²+x)¹⁹</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PANEL 3: ATURAN PERKALIAN ======= -->
+    <div id="panel-perkalian" class="panel">
+
+      <div class="rumus-box">
+        <div class="rumus-title">✖️ Rumus Ke-5 — Aturan Perkalian (Product Rule)</div>
+        <div class="rumus-row">
+          <span class="formula">y = U · V → y' = U' · V + U · V'</span>
+        </div>
+        <br>
+        <div style="font-size:12px;line-height:1.7;">
+          <b>Langkah:</b><br>
+          1. Tentukan U dan V dari fungsi<br>
+          2. Cari U' (turunan U) dan V' (turunan V)<br>
+          3. Masukkan ke rumus: y' = U'·V + U·V'<br>
+          4. Sederhanakan
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Bentuk U (fungsi pertama)</label>
+        <div class="type-selector">
+          <button class="type-btn active" onclick="selectU('xn')">xⁿ</button>
+          <button class="type-btn" onclick="selectU('axn')">axⁿ</button>
+          <button class="type-btn" onclick="selectU('linear')">ax+b</button>
+        </div>
+        <div id="u-form-xn" style="margin-top:10px">
+          <div class="input-row">
+            <div class="input-group" style="flex:1">
+              <label class="input-label">Koefisien U</label>
+              <input type="number" id="u-koef" value="1">
+            </div>
+            <div class="input-group" style="flex:1">
+              <label class="input-label">Pangkat U</label>
+              <input type="number" id="u-pow" value="1">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Bentuk V (fungsi kedua)</label>
+        <div class="type-selector">
+          <button class="type-btn active" onclick="selectV('poly')">Polinomial (ax²+bx+c)ⁿ</button>
+          <button class="type-btn" onclick="selectV('xn')">xⁿ</button>
+        </div>
+        <div id="v-form-poly" style="margin-top:10px">
+          <div class="input-row">
+            <div class="input-group">
+              <label class="input-label">a (x²)</label>
+              <input type="number" id="v-a" value="1">
+            </div>
+            <div class="input-group">
+              <label class="input-label">b (x)</label>
+              <input type="number" id="v-b" value="1">
+            </div>
+            <div class="input-group">
+              <label class="input-label">c (konstan)</label>
+              <input type="number" id="v-c" value="0">
+            </div>
+            <div class="input-group">
+              <label class="input-label">Pangkat V</label>
+              <input type="number" id="v-n" value="2">
+            </div>
+          </div>
+        </div>
+        <div id="v-form-xn" style="display:none;margin-top:10px">
+          <div class="input-row">
+            <div class="input-group" style="flex:1">
+              <label class="input-label">Koefisien V</label>
+              <input type="number" id="v-koef" value="1">
+            </div>
+            <div class="input-group" style="flex:1">
+              <label class="input-label">Pangkat V</label>
+              <input type="number" id="v-pow" value="2">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="hitung-btn" onclick="hitungPerkalian()">HITUNG ATURAN PERKALIAN</button>
+      <div id="perkalian-result" class="result-box"></div>
+      <div id="perkalian-error" class="error-box"></div>
+
+      <div class="contoh-section">
+        <div class="contoh-title">Contoh dari Catatan</div>
+        <div class="contoh-list">
+          <span class="contoh-chip" onclick="loadContohPerkalian()">y = x(x²+x)²</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= PANEL 4: DEFINISI LIMIT ======= -->
+    <div id="panel-definisi" class="panel">
+
+      <div class="rumus-box">
+        <div class="rumus-title">📏 Turunan dari Definisi (Limit)</div>
+        <div class="limit-viz">
+          f'(x) = lim<sub>h→0</sub> [f(x+h) − f(x)] / h
+        </div>
+        <div style="font-size:12px;line-height:1.8">
+          <b>Langkah:</b><br>
+          1. Hitung f(x+h) → ganti setiap x dengan (x+h)<br>
+          2. Kurangi dengan f(x)<br>
+          3. Bagi dengan h<br>
+          4. Sederhanakan, lalu substitusi h → 0
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="input-label">Pilih Fungsi</label>
+        <div class="type-selector">
+          <button class="type-btn active" onclick="selectDefType('xn')">y = xⁿ</button>
+          <button class="type-btn" onclick="selectDefType('axn')">y = axⁿ</button>
+          <button class="type-btn" onclick="selectDefType('linear')">y = ax + b</button>
+        </div>
+      </div>
+
+      <div id="def-form-xn">
+        <div class="input-group">
+          <label class="input-label">Pangkat (n) — maksimal 3 untuk demo langkah</label>
+          <input type="number" id="def-n" value="2" min="1" max="4">
+        </div>
+        <p class="note">Fungsi: y = xⁿ</p>
+      </div>
+      <div id="def-form-axn" style="display:none">
+        <div class="input-row">
+          <div class="input-group" style="flex:1">
+            <label class="input-label">Koefisien (a)</label>
+            <input type="number" id="def-a" value="3">
+          </div>
+          <div class="input-group" style="flex:1">
+            <label class="input-label">Pangkat (n)</label>
+            <input type="number" id="def-an" value="2" min="1" max="4">
+          </div>
+        </div>
+        <p class="note">Fungsi: y = axⁿ</p>
+      </div>
+      <div id="def-form-linear" style="display:none">
+        <div class="input-row">
+          <div class="input-group" style="flex:1">
+            <label class="input-label">a</label>
+            <input type="number" id="def-la" value="2">
+          </div>
+          <div class="input-group" style="flex:1">
+            <label class="input-label">b</label>
+            <input type="number" id="def-lb" value="3">
+          </div>
+        </div>
+        <p class="note">Fungsi: y = ax + b</p>
+      </div>
+
+      <button class="hitung-btn" onclick="hitungDefinisi()">TAMPILKAN LANGKAH DEFINISI</button>
+      <div id="definisi-result" class="result-box"></div>
+    </div>
+
+  </div><!-- end card -->
+
+  <div style="text-align:center;font-size:12px;color:#666;margin-top:10px;">
+    © 2026 Kalkulator Matematika Universal · Informatika 2C
+  </div>
+
+</div><!-- end container -->
+
+<script>
+// ===================== UTILS =====================
+function sup(n){
+  const map={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+  return String(n).split('').map(c=>map[c]||c).join('');
+}
+function fmtCoef(c,isFirst=false){
+  if(c===0) return '';
+  if(c===1&&!isFirst) return '+';
+  if(c===-1&&!isFirst) return '−';
+  if(c>0&&!isFirst) return '+'+c;
+  if(c<0&&!isFirst) return '−'+Math.abs(c);
+  return String(c);
+}
+function fmtTerm(coef,pow,isFirst=false){
+  if(coef===0) return '';
+  let s='';
+  if(pow===0) s=String(Math.abs(coef));
+  else if(pow===1) s=Math.abs(coef)===1?'x':Math.abs(coef)+'x';
+  else s=(Math.abs(coef)===1?'':Math.abs(coef))+'x'+sup(pow);
+  if(coef<0) s='−'+s;
+  else if(!isFirst) s='+'+s;
+  return s;
+}
+function showResult(id,html){
+  const el=document.getElementById(id);
+  el.innerHTML=html;el.className='result-box show';
+}
+function showError(id,msg){
+  const el=document.getElementById(id);
+  el.textContent='⚠ '+msg;el.className='error-box show';
+}
+function hideError(id){document.getElementById(id).className='error-box';}
+function hideResult(id){document.getElementById(id).className='result-box';}
+
+// ===================== TABS =====================
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['dasar','rantai','perkalian','definisi'][i]===name);
+  });
+  ['dasar','rantai','perkalian','definisi'].forEach(n=>{
+    document.getElementById('panel-'+n).classList.toggle('active',n===name);
+  });
+}
+
+// ===================== DASAR =====================
+let dasarType='xn';
+let sukuRows=1;
+
+function selectType(panel,type){
+  dasarType=type;
+  document.querySelectorAll('#panel-dasar .type-btn').forEach(b=>{
+    b.classList.toggle('active',b.textContent.toLowerCase().replace(/\s/,'')===
+      ({'xn':'y=xⁿ','axn':'y=axⁿ','konstan':'y=a(konstan)','polinom':'polinomial'}[type]).toLowerCase().replace(/\s/,''));
+  });
+  ['xn','axn','konstan','polinom'].forEach(t=>{
+    document.getElementById('dasar-form-'+t).style.display=t===type?'block':'none';
+  });
+  hideResult('dasar-result');hideError('dasar-error');
+}
+
+function tambahSuku(){
+  sukuRows++;
+  const c=document.getElementById('suku-container');
+  const d=document.createElement('div');
+  d.className='input-row';d.style.marginBottom='8px';d.style.alignItems='center';
+  d.innerHTML=`<input type="number" placeholder="koef (a)" value="1" class="suku-a input-sm">
+    <span style="font-weight:800;font-size:16px">x</span>
+    <input type="number" placeholder="pangkat (n)" value="1" class="suku-n input-sm">`;
+  c.appendChild(d);
+}
+function hapusSuku(){
+  const c=document.getElementById('suku-container');
+  if(c.children.length>1)c.removeChild(c.lastChild);
+}
+
+function loadContohDasar(type,n,a){
+  selectType('dasar',type);
+  if(type==='xn') document.getElementById('d-n').value=n;
+  if(type==='axn'){document.getElementById('d-a').value=a;document.getElementById('d-an').value=n;}
+  if(type==='konstan') document.getElementById('d-k').value=n;
+  hitungDasar();
+}
+
+function hitungDasar(){
+  hideError('dasar-error');
+  let html='';
+
+  if(dasarType==='xn'){
+    const n=parseFloat(document.getElementById('d-n').value);
+    if(isNaN(n)){showError('dasar-error','Masukkan nilai n yang valid.');return;}
+    const result=n===0?'0':(n===1?'1':fmtTerm(n,n-1,true));
+    html=`<div class="result-title">Langkah Penyelesaian — y = x${sup(n)}</div>
+      <div class="result-step"><div class="step-num">Rumus</div>y = x${sup(n)} → y' = n·x${sup('n-1')}</div>
+      <div class="result-step"><div class="step-num">Identifikasi</div>n = ${n}</div>
+      <div class="result-step"><div class="step-num">Substitusi</div>y' = ${n}·x${sup(n-1)}</div>
+      <div class="result-step"><div class="step-num">Sederhanakan</div>${n===0?'y\' = 0 (turunan konstanta)':n===1?'y\' = 1':'y\' = '+fmtTerm(n,n-1,true)}</div>
+      <div class="result-final">y' = ${n===0?'0':n===1?'1':fmtTerm(n,n-1,true)}</div>`;
+  }
+  else if(dasarType==='axn'){
+    const a=parseFloat(document.getElementById('d-a').value);
+    const n=parseFloat(document.getElementById('d-an').value);
+    if(isNaN(a)||isNaN(n)){showError('dasar-error','Isi semua nilai.');return;}
+    const coef=a*n;
+    const newPow=n-1;
+    const res=newPow===0?coef:fmtTerm(coef,newPow,true);
+    html=`<div class="result-title">Langkah — y = ${a===1?'':a}x${sup(n)}</div>
+      <div class="result-step"><div class="step-num">Rumus</div>y = a·x${sup('n')} → y' = a·n·x${sup('n-1')}</div>
+      <div class="result-step"><div class="step-num">Identifikasi</div>a = ${a}, n = ${n}</div>
+      <div class="result-step"><div class="step-num">Kalkulasi koefisien baru</div>a × n = ${a} × ${n} = ${coef}</div>
+      <div class="result-step"><div class="step-num">Pangkat baru</div>n − 1 = ${n} − 1 = ${newPow}</div>
+      <div class="result-final">y' = ${newPow===0?coef:fmtTerm(coef,newPow,true)}</div>`;
+  }
+  else if(dasarType==='konstan'){
+    const k=parseFloat(document.getElementById('d-k').value);
+    html=`<div class="result-title">Langkah — y = ${k} (konstanta)</div>
+      <div class="result-step"><div class="step-num">Rumus</div>y = a → y' = 0</div>
+      <div class="result-step"><div class="step-num">Penjelasan</div>Setiap bilangan selain nol jika dipangkatkan nol hasilnya 1. Turunan konstanta selalu 0 karena tidak ada variabel x.</div>
+      <div class="result-final">y' = 0</div>`;
+  }
+  else if(dasarType==='polinom'){
+    const rows=document.getElementById('suku-container').querySelectorAll('.input-row');
+    let suku=[],funcStr='',derStr='';
+    rows.forEach(r=>{
+      const a=parseFloat(r.querySelector('.suku-a').value);
+      const n=parseFloat(r.querySelector('.suku-n').value);
+      if(!isNaN(a)&&!isNaN(n)) suku.push({a,n});
+    });
+    if(suku.length===0){showError('dasar-error','Tambahkan minimal 1 suku.');return;}
+    suku.forEach((s,i)=>{funcStr+=fmtTerm(s.a,s.n,i===0)||'0';});
+    let steps='';
+    suku.forEach((s,i)=>{
+      const nc=s.a*s.n, np=s.n-1;
+      const before=fmtTerm(s.a,s.n,i===0)||`${s.a}`;
+      const after=np===0?(nc===0?'0':String(nc)):fmtTerm(nc,np,i===0)||'0';
+      steps+=`<div class="result-step"><div class="step-num">Suku ${i+1}: ${before}</div>`;
+      if(s.n===0) steps+=`Konstanta → turunan = 0</div>`;
+      else steps+=`a=${s.a}, n=${s.n} → ${s.a}×${s.n}·x${sup(s.n-1)} = ${after}</div>`;
+      derStr+=np===0?(nc===0?'':fmtTerm(nc,0,i===0||derStr==='')):(nc===0?'':fmtTerm(nc,np,i===0||derStr===''));
+    });
+    if(!derStr) derStr='0';
+    html=`<div class="result-title">Langkah — y = ${funcStr}</div>
+      <div class="result-step"><div class="step-num">Rumus</div>Turunkan setiap suku secara terpisah</div>
+      ${steps}
+      <div class="result-final">y' = ${derStr}</div>`;
+  }
+
+  showResult('dasar-result',html);
+}
+
+// ===================== RANTAI =====================
+let rantaiType='linear';
+
+function selectTypeRantai(type){
+  rantaiType=type;
+  document.querySelectorAll('#panel-rantai .type-selector .type-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['linear','kuadrat','kubik'][i]===type);
+  });
+  ['linear','kuadrat','kubik'].forEach(t=>{
+    document.getElementById('rantai-form-'+t).style.display=t===type?'block':'none';
+  });
+  hideResult('rantai-result');hideError('rantai-error');
+}
+
+function loadContohRantai(type,a,b,c,n){
+  selectTypeRantai(type);
+  if(type==='kuadrat'){
+    document.getElementById('rk-a').value=a;
+    document.getElementById('rk-b').value=b;
+    document.getElementById('rk-c').value=c;
+    document.getElementById('rk-n').value=n;
+  }
+  hitungRantai();
+}
+
+function buildPolyStr(coeffs,pows,wrapParen=false){
+  let s='';
+  coeffs.forEach((c,i)=>{
+    s+=fmtTerm(c,pows[i],i===0&&s==='');
+  });
+  if(!s) s='0';
+  return wrapParen?'('+s+')':s;
+}
+
+function buildPolyDerStr(coeffs,pows){
+  let s='';
+  coeffs.forEach((c,i)=>{
+    if(pows[i]!==0) s+=fmtTerm(c*pows[i],pows[i]-1,s==='');
+  });
+  return s||'0';
+}
+
+function hitungRantai(){
+  hideError('rantai-error');
+  let html='';
+
+  if(rantaiType==='linear'){
+    const a=parseFloat(document.getElementById('r-a').value);
+    const b=parseFloat(document.getElementById('r-b').value);
+    const n=parseFloat(document.getElementById('r-n').value);
+    if([a,b,n].some(isNaN)){showError('rantai-error','Isi semua nilai.');return;}
+    const inner=`(${fmtTerm(a,1,true)+(b>=0?'+'+b:b)})`;
+    const innerDer=a;
+    const outerCoef=n;
+    const outerPow=n-1;
+    const finalCoef=n*a;
+    const result=`${finalCoef}·${inner.replace(')','')})${sup(outerPow)}`;
+    html=`<div class="result-title">Aturan Rantai — y = (${fmtTerm(a,1,true)+(b>=0?'+'+b:b)})${sup(n)}</div>
+      <div class="result-step"><div class="step-num">Identifikasi</div>f(x) = ${fmtTerm(a,1,true)+(b>=0?'+'+b:b)}, n = ${n}</div>
+      <div class="result-step"><div class="step-num">Rumus</div>y' = n·(f(x))${sup('n-1')}·f'(x)</div>
+      <div class="result-step"><div class="step-num">Turunkan f(x)</div>f'(x) = ${innerDer===1?'1':innerDer} (turunan dari ${fmtTerm(a,1,true)+(b>=0?'+'+b:b)})</div>
+      <div class="result-step"><div class="step-num">Substitusi</div>y' = ${n}·(${fmtTerm(a,1,true)+(b>=0?'+'+b:b)})${sup(outerPow)}·${innerDer}</div>
+      <div class="result-step"><div class="step-num">Sederhanakan</div>y' = ${finalCoef}·(${fmtTerm(a,1,true)+(b>=0?'+'+b:b)})${sup(outerPow)}</div>
+      <div class="result-final">y' = ${finalCoef}(${fmtTerm(a,1,true)+(b>=0?'+'+b:b)})${sup(outerPow)}</div>`;
+  }
+  else if(rantaiType==='kuadrat'){
+    const a=parseFloat(document.getElementById('rk-a').value);
+    const b=parseFloat(document.getElementById('rk-b').value);
+    const c=parseFloat(document.getElementById('rk-c').value);
+    const n=parseFloat(document.getElementById('rk-n').value);
+    if([a,b,c,n].some(isNaN)){showError('rantai-error','Isi semua nilai.');return;}
+
+    const fStr=buildPolyStr([a,b,c],[2,1,0]);
+    const fDerStr=buildPolyDerStr([a,b,c],[2,1,0]);
+    // f'(x) dari ax²+bx+c = 2ax + b
+    const da=2*a, db=b;
+    const fDer=`${fmtTerm(da,1,true)+(db>=0&&da!==0?'+'+db:db===0?'':db)}`.replace('+-','-');
+
+    html=`<div class="result-title">Aturan Rantai — y = (${fStr})${sup(n)}</div>
+      <div class="result-step"><div class="step-num">Identifikasi</div>f(x) = ${fStr}, pangkat = ${n}</div>
+      <div class="result-step"><div class="step-num">Rumus</div>y' = n·(f(x))${sup('n-1')}·f'(x)</div>
+      <div class="result-step"><div class="step-num">Hitung f'(x)</div>
+        f(x) = ${a!==0?fmtTerm(a,2,true):''}${b!==0?fmtTerm(b,1,false):''} ${c!==0?fmtTerm(c,0,false):''}<br>
+        f'(x) = ${da!==0?fmtTerm(da,1,true):''}${db!==0?fmtTerm(db,0,false):''}${da===0&&db===0?'0':''}
+      </div>
+      <div class="result-step"><div class="step-num">Substitusi</div>y' = ${n}·(${fStr})${sup(n-1)}·(${da!==0?fmtTerm(da,1,true):''}${db!==0?fmtTerm(db,0,false):''}${da===0&&db===0?'0':''})</div>
+      <div class="result-final">y' = ${n}(${fStr})${sup(n-1)} · (${da!==0?fmtTerm(da,1,true):''}${db!==0?fmtTerm(db,0,false):''}${da===0&&db===0?'0':''})</div>`;
+  }
+  else if(rantaiType==='kubik'){
+    const a=parseFloat(document.getElementById('rkub-a').value);
+    const b=parseFloat(document.getElementById('rkub-b').value);
+    const c=parseFloat(document.getElementById('rkub-c').value);
+    const d=parseFloat(document.getElementById('rkub-d').value);
+    const n=parseFloat(document.getElementById('rkub-n').value);
+    if([a,b,c,d,n].some(isNaN)){showError('rantai-error','Isi semua nilai.');return;}
+
+    const fStr=buildPolyStr([a,b,c,d],[3,2,1,0]);
+    const da=3*a,db=2*b,dc=c;
+    let fDer='';
+    if(da!==0) fDer+=fmtTerm(da,2,fDer==='');
+    if(db!==0) fDer+=fmtTerm(db,1,fDer==='');
+    if(dc!==0) fDer+=fmtTerm(dc,0,fDer==='');
+    if(!fDer) fDer='0';
+
+    html=`<div class="result-title">Aturan Rantai — y = (${fStr})${sup(n)}</div>
+      <div class="result-step"><div class="step-num">Identifikasi</div>f(x) = ${fStr}, pangkat = ${n}</div>
+      <div class="result-step"><div class="step-num">Hitung f'(x)</div>f'(x) = ${fDer}</div>
+      <div class="result-step"><div class="step-num">Substitusi ke rumus</div>y' = ${n}·(${fStr})${sup(n-1)}·(${fDer})</div>
+      <div class="result-final">y' = ${n}(${fStr})${sup(n-1)} · (${fDer})</div>`;
+  }
+
+  showResult('rantai-result',html);
+}
+
+// ===================== PERKALIAN =====================
+let uType='xn', vType='poly';
+
+function selectU(type){
+  uType=type;
+  document.querySelectorAll('#panel-perkalian .input-group:first-child .type-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['xn','axn','linear'][i]===type);
+  });
+}
+function selectV(type){
+  vType=type;
+  document.querySelectorAll('#panel-perkalian .input-group:nth-child(2) .type-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['poly','xn'][i]===type);
+  });
+  document.getElementById('v-form-poly').style.display=type==='poly'?'block':'none';
+  document.getElementById('v-form-xn').style.display=type==='xn'?'block':'none';
+}
+
+function loadContohPerkalian(){
+  // y = x·(x²+x)²
+  document.getElementById('u-koef').value=1;
+  document.getElementById('u-pow').value=1;
+  document.getElementById('v-a').value=1;
+  document.getElementById('v-b').value=1;
+  document.getElementById('v-c').value=0;
+  document.getElementById('v-n').value=2;
+  selectV('poly');
+  hitungPerkalian();
+}
+
+function hitungPerkalian(){
+  hideError('perkalian-error');
+
+  // Build U and U'
+  const uK=parseFloat(document.getElementById('u-koef').value)||1;
+  const uP=parseFloat(document.getElementById('u-pow').value)||1;
+
+  let uStr='', uDerStr='';
+  uStr=fmtTerm(uK,uP,true);
+  const uDerCoef=uK*uP, uDerPow=uP-1;
+  uDerStr=uDerPow===0?String(uDerCoef):fmtTerm(uDerCoef,uDerPow,true);
+
+  // Build V and V'
+  let vStr='', vDerStr='';
+  if(vType==='poly'){
+    const va=parseFloat(document.getElementById('v-a').value)||0;
+    const vb=parseFloat(document.getElementById('v-b').value)||0;
+    const vc=parseFloat(document.getElementById('v-c').value)||0;
+    const vn=parseFloat(document.getElementById('v-n').value)||1;
+    const innerStr=buildPolyStr([va,vb,vc],[2,1,0]);
+    vStr=`(${innerStr})${sup(vn)}`;
+
+    // V'  by chain rule: n·(inner)^(n-1)·inner'
+    const ida=2*va, idb=vb;
+    let innerDerStr='';
+    if(ida!==0) innerDerStr+=fmtTerm(ida,1,innerDerStr==='');
+    if(idb!==0) innerDerStr+=fmtTerm(idb,0,innerDerStr==='');
+    if(!innerDerStr) innerDerStr='0';
+
+    if(vn===1) vDerStr=innerDerStr;
+    else vDerStr=`${vn}(${innerStr})${sup(vn-1)}·(${innerDerStr})`;
+
+    const html=`<div class="result-title">Aturan Perkalian — y = ${uStr}·${vStr}</div>
+      <div class="result-step"><div class="step-num">Identifikasi U dan V</div>
+        U = ${uStr}<br>V = ${vStr}
+      </div>
+      <div class="result-step"><div class="step-num">Hitung U'</div>
+        U' = ${uDerStr} &nbsp;&nbsp; (aturan dasar: ${uK}·${uP}·x${sup(uP-1)})
+      </div>
+      <div class="result-step"><div class="step-num">Hitung V' (aturan rantai)</div>
+        f(x) dalam V = ${innerStr}, n = ${vn}<br>
+        f'(x) = ${innerDerStr}<br>
+        V' = ${vDerStr}
+      </div>
+      <div class="result-step"><div class="step-num">Rumus y' = U'·V + U·V'</div>
+        y' = (${uDerStr})·${vStr} + ${uStr}·(${vDerStr})
+      </div>
+      <div class="result-step"><div class="step-num">Bentuk tersederhanakan</div>
+        Faktorkan jika ada faktor persekutuan.<br>
+        y' = ${uDerStr}·${vStr} + ${uStr}·${vDerStr}
+      </div>
+      <div class="result-final">y' = ${uDerStr}·${vStr} + ${uStr}·(${vDerStr})</div>`;
+    showResult('perkalian-result',html);
+  } else {
+    const vK=parseFloat(document.getElementById('v-koef').value)||1;
+    const vP=parseFloat(document.getElementById('v-pow').value)||1;
+    vStr=fmtTerm(vK,vP,true);
+    const vDerCoef=vK*vP, vDerPow=vP-1;
+    vDerStr=vDerPow===0?String(vDerCoef):fmtTerm(vDerCoef,vDerPow,true);
+
+    const html=`<div class="result-title">Aturan Perkalian — y = ${uStr}·${vStr}</div>
+      <div class="result-step"><div class="step-num">Identifikasi U dan V</div>U = ${uStr} &nbsp;&nbsp; V = ${vStr}</div>
+      <div class="result-step"><div class="step-num">Hitung U' dan V'</div>U' = ${uDerStr} &nbsp;&nbsp; V' = ${vDerStr}</div>
+      <div class="result-step"><div class="step-num">Rumus y' = U'·V + U·V'</div>
+        y' = (${uDerStr})(${vStr}) + (${uStr})(${vDerStr})
+      </div>
+      <div class="result-final">y' = ${uDerStr}·${vStr} + ${uStr}·${vDerStr}</div>`;
+    showResult('perkalian-result',html);
+  }
+}
+
+// ===================== DEFINISI =====================
+let defType='xn';
+
+function selectDefType(type){
+  defType=type;
+  document.querySelectorAll('#panel-definisi .type-selector .type-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['xn','axn','linear'][i]===type);
+  });
+  ['xn','axn','linear'].forEach(t=>{
+    document.getElementById('def-form-'+t).style.display=t===type?'block':'none';
+  });
+  hideResult('definisi-result');
+}
+
+function hitungDefinisi(){
+  let html='';
+  if(defType==='xn'){
+    const n=parseInt(document.getElementById('def-n').value);
+    if(isNaN(n)||n<1){showError('dasar-error','n harus bilangan positif.');return;}
+
+    let fxhParts=[];
+    for(let k=0;k<=n;k++){
+      const c=comb(n,k);
+      const xpow=n-k;
+      const hpow=k;
+      if(k===0) fxhParts.push(fmtTerm(c,n,true));
+      else if(k===n) fxhParts.push((c===1?'+':'+'+c)+'h'+sup(n));
+      else {
+        let term=(c===1?'':'+'+c)+'x'+sup(xpow)+'h';
+        if(hpow>1) term+=(hpow>1?sup(hpow):'');
+        fxhParts.push(term);
+      }
+    }
+    const fxh=fxhParts.join('');
+
+    // After subtracting f(x) = x^n:
+    let numParts=fxhParts.slice(1).join('');
+    // divide by h: each term loses one h
+    let divParts=[];
+    for(let k=1;k<=n;k++){
+      const c=comb(n,k);
+      const xpow=n-k;
+      const hpow=k-1;
+      let t='';
+      if(hpow===0) t=fmtTerm(c,xpow,k===1);
+      else t=(k===1?'':'+')+(c===1?'':c)+(xpow>0?'x'+sup(xpow):'')+'h'+(hpow>1?sup(hpow):'');
+      divParts.push(t);
+    }
+    // limit h->0: only k=1 term remains
+    const derCoef=n;
+    const derPow=n-1;
+    const finalDer=derPow===0?String(derCoef):fmtTerm(derCoef,derPow,true);
+
+    html=`<div class="result-title">Definisi Limit — f(x) = x${sup(n)}</div>
+      <div class="result-step"><div class="step-num">Langkah 1: Hitung f(x+h)</div>
+        f(x+h) = (x+h)${sup(n)}<br>
+        = ${fxh}
+      </div>
+      <div class="result-step"><div class="step-num">Langkah 2: f(x+h) − f(x)</div>
+        = (${fxh}) − x${sup(n)}<br>
+        = ${numParts||'0'}
+      </div>
+      <div class="result-step"><div class="step-num">Langkah 3: Bagi dengan h</div>
+        [f(x+h)−f(x)] / h = ${divParts.join('')}
+      </div>
+      <div class="result-step"><div class="step-num">Langkah 4: Limit h → 0</div>
+        Semua suku yang mengandung h → 0<br>
+        Tersisa: ${finalDer}
+      </div>
+      <div class="result-final">f'(x) = ${finalDer}</div>`;
+  }
+  else if(defType==='axn'){
+    const a=parseFloat(document.getElementById('def-a').value);
+    const n=parseInt(document.getElementById('def-an').value);
+    if(isNaN(a)||isNaN(n)||n<1){return;}
+    const finalDer=fmtTerm(a*n,n-1,true)||String(a*n);
+    html=`<div class="result-title">Definisi Limit — f(x) = ${a===1?'':a}x${sup(n)}</div>
+      <div class="result-step"><div class="step-num">Langkah 1: f(x+h)</div>f(x+h) = ${a===1?'':a}(x+h)${sup(n)}</div>
+      <div class="result-step"><div class="step-num">Langkah 2: f(x+h)−f(x)</div>${a===1?'':a}(x+h)${sup(n)} − ${a===1?'':a}x${sup(n)}<br>= ${a}·[(x+h)${sup(n)} − x${sup(n)}]</div>
+      <div class="result-step"><div class="step-num">Langkah 3: Bagi h, lalu h→0</div>
+        lim h→0 = ${a}·[${fmtTerm(n,n-1,true)} + suku-suku mengandung h]<br>
+        Setelah h→0: ${a} × ${fmtTerm(n,n-1,true)} = ${finalDer}
+      </div>
+      <div class="result-final">f'(x) = ${finalDer}</div>`;
+  }
+  else if(defType==='linear'){
+    const a=parseFloat(document.getElementById('def-la').value);
+    const b=parseFloat(document.getElementById('def-lb').value);
+    if(isNaN(a)||isNaN(b)){return;}
+    html=`<div class="result-title">Definisi Limit — f(x) = ${fmtTerm(a,1,true)+(b>=0?'+'+b:b)}</div>
+      <div class="result-step"><div class="step-num">Langkah 1: f(x+h)</div>f(x+h) = ${a}(x+h) + ${b} = ${fmtTerm(a,1,true)} + ${a}h + ${b}</div>
+      <div class="result-step"><div class="step-num">Langkah 2: f(x+h)−f(x)</div>= (${fmtTerm(a,1,true)} + ${a}h + ${b}) − (${fmtTerm(a,1,true)} + ${b})<br>= ${a}h</div>
+      <div class="result-step"><div class="step-num">Langkah 3: Bagi h</div>${a}h / h = ${a}</div>
+      <div class="result-step"><div class="step-num">Langkah 4: Limit h→0</div>Tidak ada h tersisa → hasilnya tetap ${a}</div>
+      <div class="result-final">f'(x) = ${a}</div>`;
+  }
+  showResult('definisi-result',html);
+}
+
+function comb(n,k){
+  if(k===0||k===n) return 1;
+  if(k===1||k===n-1) return n;
+  let r=1;
+  for(let i=0;i<k;i++){r=r*(n-i)/(i+1);}
+  return Math.round(r);
+}
+</script>
+</body>
+</html>
