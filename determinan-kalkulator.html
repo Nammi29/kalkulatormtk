@@ -254,10 +254,31 @@
     font-size: 12px;
     margin-left: 8px;
   }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 6px 12px;
+    margin-bottom: 1.25rem;
+    background: var(--surface);
+    transition: all 0.15s;
+  }
+  .back-link:hover {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
 </style>
 </head>
 <body>
 <div class="page">
+  <a href="index.html" class="back-link">&larr; Kembali ke Menu</a>
   <h1>Kalkulator Determinan Matriks</h1>
   <p class="subtitle">Reduksi baris (eliminasi Gauss) · Ekspansi kofaktor · Aturan Cramer</p>
 
